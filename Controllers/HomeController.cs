@@ -13,6 +13,44 @@ namespace ISE_project.Controllers
             _logger = logger;
         }
 
+        [HttpPost]
+        public async Task<IActionResult> ProcessMessage(string userText)
+        {
+            //KETU DO NISI COORDINATOR LOGIC
+            
+            //ketu bera kot te zgjidhej random ca boti do pergjigjej, kete e fshijme
+            var random = new System.Random();
+            
+            
+            int choice = random.Next(2); 
+
+            // ketu simulojme ate vonesen e perpunimit te mesazhit
+            await Task.Delay(1000);
+
+            string selectedBot;
+            string botReply;
+
+            if (choice == 0)
+            {
+                selectedBot = "Bot A (Generalist)";
+                botReply = "General Assistant here! I received: " + userText;
+            }
+            else
+            {
+                selectedBot = "Bot B (Financial)";
+                botReply = "Financial analysis complete. I processed: " + userText;
+            }
+
+            // ketu dergohet back te nderfaqja
+            return Json(new 
+            { 
+                botName = selectedBot, 
+                message = botReply 
+            });
+
+            //KETU DO MBAROJE COORDINATOR LOGIC
+        }
+
         public IActionResult Index()
         {
             return View();
