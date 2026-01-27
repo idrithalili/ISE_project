@@ -1,0 +1,121 @@
+﻿<style>
+    
+    #chat-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+        background-color: #f8f9fa;
+    }
+
+    
+    .message {
+        padding: 12px;
+        border-radius: 15px;
+        max-width: 75%;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    
+    .user-msg {
+        align-self: flex-end;
+        background-color: #007bff;
+        color: white;
+    }
+
+    
+    .bot-a-msg {
+        align-self: flex-start;
+        background-color: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+    }
+
+    
+    .bot-b-msg {
+        align-self: flex-start;
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+</style>
+
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">Collaborative Bots</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Bot A (Generalist)
+                    <span class="badge bg-success rounded-pill">Online</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Bot B (Financial)
+                    <span class="badge bg-success rounded-pill">Online</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <div id="chat-container" class="border rounded p-3 bg-light" style="height: 500px; overflow-y: auto;">
+        </div>
+
+        <div class="input-group mt-3">
+            <input type="text" id="user-input" class="form-control" placeholder="Type your question here...">
+            <button class="btn btn-primary" id="send-btn">Send Message</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    
+    function handleSend() {
+        const inputField = document.getElementById("user-input");
+        const userText = inputField.value;
+
+        if (userText.trim() === "") return; 
+
+        appendMessage("You", userText);
+        inputField.value = ""; 
+
+        fetch('/Home/ProcessMessage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'userText=' + encodeURIComponent(userText)
+        })
+        .then(response => response.json())
+        .then(data => {
+            appendMessage(data.botName, data.message);
+        });
+    }
+
+    
+    document.getElementById("send-btn").addEventListener("click", handleSend);
+
+    
+    document.getElementById("user-input").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault(); 
+            handleSend();
+        }
+    });
+
+    function appendMessage(sender, text) {
+        const container = document.getElementById("chat-container");
+        const msgDiv = document.createElement("div");
+        
+        if (sender === "You") {
+            msgDiv.className = "message user-msg";
+        } else if (sender.includes("Bot A")) {
+            msgDiv.className = "message bot-a-msg";
+        } else if (sender.includes("Bot B")) {
+            msgDiv.className = "message bot-b-msg";
+        }
+
+        msgDiv.innerHTML = `<strong>${sender}:</strong> ${text}`;
+        container.appendChild(msgDiv);
+        container.scrollTop = container.scrollHeight;
+    }
+</script>
